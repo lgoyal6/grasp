@@ -80,7 +80,7 @@ stateDiagram-v2
 
 ## Stack
 
-React 18, TypeScript, Vite, Tailwind, and Butterbase functions over Postgres.
+React 19, TypeScript, Vite 8, Tailwind 4, and Butterbase functions over Postgres.
 
 ## Run it
 
