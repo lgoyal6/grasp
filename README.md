@@ -43,6 +43,41 @@ walk the flow at a table without typing two paragraphs. The textarea takes free 
 and the judging is live either way; the canned answers are a shortcut past the typing,
 not a fake score.
 
+## Where each decision happens
+
+```mermaid
+sequenceDiagram
+  participant T as Teacher
+  participant P as ProbeModal (this repo)
+  participant B as Butterbase functions (not in this repo)
+  T->>P: Verify, on one submission
+  P->>B: POST start-probe, submission_id
+  B-->>P: session_id, probe_type, probe_text, turn_number
+  T->>P: types an answer, or Demo fill, then Submit
+  P->>B: POST respond-to-probe, session_id and response
+  B-->>P: transferred, signal, evidence, session_score,<br/>session_complete, verdict, next_probe
+  alt next_probe came back
+    P->>T: renders turn two, with no further request
+  else session_complete
+    P->>T: verdict panel, then get-student-profile
+  end
+```
+
+The adaptive half of an adaptive evaluation engine is the part that is not here. `respond-to-probe` returns the judgment and the next probe in one payload, so turn two has already been chosen from turn one by the time anything renders. The frontend never asks a second time.
+
+```mermaid
+stateDiagram-v2
+  [*] --> loading
+  loading --> probing: start-probe returned a probe
+  loading --> error: response carried error
+  probing --> judging: Submit
+  judging --> probing: response carried next_probe
+  judging --> complete: response carried session_complete
+  judging --> error: response carried error
+```
+
+`ProbeModal` has five phases and every edge out of `judging` is picked by a field in that one response body. There is no rubric, no scoring and no turn limit in this repo: the gauge renders `session_score` as handed to it, and the green or red verdict is a string comparison against `UNDERSTANDING_SUPPORTED`.
+
 ## Stack
 
 React 18, TypeScript, Vite, Tailwind, and Butterbase functions over Postgres.
