@@ -1,40 +1,62 @@
 # Grasp
 
-Grasp is an adaptive evaluation engine that verifies whether students understand the work they submit. It gives teachers a short, submission-aware oral probe, evaluates the student's ability to explain and transfer the underlying ideas, and records the result in an evidence-backed competency profile.
+Two students hand in equally polished essays. One wrote it, one prompted it. The
+submission cannot tell you which, so Grasp stops grading the artifact and asks the
+student two questions about it instead.
 
-The hackathon demo contrasts two equally polished submissions: Maya demonstrates transferable understanding, while Jordan's vague responses reveal that the work is not supported by understanding.
+**Live:** [grasp.butterbase.dev](https://grasp.butterbase.dev)
 
-## Features
+## How the probe works
 
-- Assignment and submission review workflow
-- Adaptive two-turn understanding probes
-- Specificity, reasoning, and transfer evaluation
-- Student competency profiles
-- Tamper-evident evidence ledger
-- Portable competency passport export
-- Canvas-style teacher experience
+A teacher opens a submission and starts a probe. The backend reads that specific
+submission and generates a question about it, not a generic comprehension question:
+for a binary search implementation it asks what changes if the array holds floats, or
+which index gets returned when the target appears three times. For an essay arguing a
+position it asks for the clearest case where the argument fails.
+
+The student answers in their own words. The response is judged on three axes:
+
+| Axis | The question behind it |
+|---|---|
+| Specificity | Are there details only someone who did the work would have? |
+| Reasoning | Does the explanation hold together, or is it a restatement? |
+| Transfer | Can they carry the idea to a case they were not handed? |
+
+Turn two adapts to turn one, which is the part that separates understanding from
+fluency. A student who wrote the thing narrows their own claim under pressure. A
+student who did not produces another paragraph of confident generality.
+
+The result lands in a competency profile backed by the probe transcripts, plus an
+exportable credential.
+
+## What is in this repo, and what is not
+
+**This repo is the frontend only.** About 1,000 lines of React across `App.tsx` and four
+components. The probe generation, the judging and the profile all live in Butterbase
+serverless functions and Postgres, deployed separately; `src/api.ts` holds the five
+endpoints it calls and nothing else. Cloning this and running it against your own
+backend would mean writing that backend.
+
+The demo carries two scripted students, Maya and Jordan, wired to fixed UUIDs in
+`src/api.ts`. Their answers ship as canned text behind a **Demo fill** button so you can
+walk the flow at a table without typing two paragraphs. The textarea takes free input
+and the judging is live either way; the canned answers are a shortcut past the typing,
+not a fake score.
 
 ## Stack
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- Butterbase serverless functions and Postgres
+React 18, TypeScript, Vite, Tailwind, and Butterbase functions over Postgres.
 
-## Run locally
+## Run it
 
 ```bash
 npm install
 npm run dev
 ```
 
-The frontend calls the deployed Butterbase functions configured in `src/api.ts`.
+It points at the deployed backend in `src/api.ts`, so it works out of the box and does
+not need local services.
 
-## Production
+## Context
 
-The live demo is available at [grasp.butterbase.dev](https://grasp.butterbase.dev).
-
-## Hackathon
-
-Built for BetaHack: Reinvented Education in the Adaptive Evaluation Engines track.
+Built for BetaHack: Reinvented Education, in the Adaptive Evaluation Engines track.
